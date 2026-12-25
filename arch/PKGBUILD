@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: (c) 2026 run0edit authors <https://github.com/HastD/run0edit>
+#
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+pkgname=run0edit
+pkgver=0.7.2
+pkgrel=1
+pkgdesc='Allow a permitted user to edit a file as root using run0'
+arch=('any')
+url='https://github.com/HastD/run0edit'
+license=('Apache-2.0 OR MIT')
+depends=('python>=3.11' 'systemd>=256')
+makedepends=('meson' 'pandoc-cli')
+checkdepends=('python-pytest')
+optdepends=('e2fsprogs: support for editing files with the immutable attribute')
+backup=('etc/run0edit/editor.conf')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('6c32f754e5f43c835d5f56eff25e139ba338271c2ef390a9b9f1a1039a92409a')
+
+build() {
+    arch-meson "$pkgname-$pkgver" build -Dunit-tests=disabled
+    meson compile -C build
+}
+
+check() {
+    cd build
+    pytest -k 'not test_inner_script_path'
+}
+
+package() {
+    meson install -C build --destdir "$pkgdir"
+}
